@@ -2495,7 +2495,7 @@ local function BuildOptionsPanel()
                 { "The green ding",
                   "However you're using it, the payoff is the same: hit your goal, the icon turns green, and you get a sound - so you know instantly without needing to actually look." },
                 { "Got a use we haven't listed?",
-                  "There are probably more ways to put ItemWatch to work than we've thought of. If you've found one, let us know on CurseForge - see the Contact/Support page." },
+                  "There are probably more ways to put ItemWatch to work than we've thought of. If you've found one, let us know on CurseForge - see the Contact page." },
             }
             local practicalPanel = BuildSectionedSubpage("Practical Uses", "Practical Uses for ItemWatch", practicalSections)
             Settings.RegisterCanvasLayoutSubcategory(category, practicalPanel, practicalPanel.name)
@@ -2530,33 +2530,16 @@ local function BuildOptionsPanel()
             local shoppingListPanel = BuildSectionedSubpage("Shopping List", "The Recipe Shopping List", shoppingListSections)
             Settings.RegisterCanvasLayoutSubcategory(category, shoppingListPanel, shoppingListPanel.name)
 
-            -- Support
-            local supportPanel, supportContent = CreateScrollableSubcategory("Contact/Support")
+            -- Contact
+            local supportPanel, supportContent = CreateScrollableSubcategory("Contact")
             local supportTitle = supportContent:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
             supportTitle:SetPoint("TOPLEFT", 16, -16)
-            supportTitle:SetText("Contact/Support ItemWatch")
-
-            local supportBody = supportContent:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-            supportBody:SetPoint("TOPLEFT", supportTitle, "BOTTOMLEFT", 0, -8)
-            supportBody:SetWidth(500)
-            supportBody:SetJustifyH("LEFT")
-            supportBody:SetWordWrap(true)
-            supportBody:SetText("If you find ItemWatch useful, support is completely optional and always appreciated!")
-
-            local supportTip = supportContent:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-            supportTip:SetPoint("TOPLEFT", supportBody, "BOTTOMLEFT", 0, -6)
-            supportTip:SetText("Tip: click the button to select the link, then Ctrl+C to copy it.")
-
-            local kofiBtn = AddCopyableLink(supportContent, supportTip, "Ko-fi", "https://ko-fi.com/nerdybertie")
-
-            local thanksText = supportContent:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-            thanksText:SetPoint("TOPLEFT", kofiBtn, "BOTTOMLEFT", 0, -20)
-            thanksText:SetText("Thank you to everyone who's supported ItemWatch's development!")
+            supportTitle:SetText("Contact ItemWatch")
 
             local contactTitle = supportContent:CreateFontString(nil, "ARTWORK")
             contactTitle:SetFont("Fonts\\FRIZQT__.ttf", 14, "OUTLINE")
             contactTitle:SetTextColor(1, 0.82, 0)
-            contactTitle:SetPoint("TOPLEFT", thanksText, "BOTTOMLEFT", 0, -24)
+            contactTitle:SetPoint("TOPLEFT", supportTitle, "BOTTOMLEFT", 0, -16)
             contactTitle:SetText("Contact Me")
 
             local contactBody = supportContent:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
@@ -2566,7 +2549,11 @@ local function BuildOptionsPanel()
             contactBody:SetWordWrap(true)
             contactBody:SetText("For comments, suggestions, or anything related to ItemWatch, please use CurseForge messaging.")
 
-            AddCopyableLink(supportContent, contactBody, "CurseForge", "https://www.curseforge.com/wow/addons/item-watch")
+            local supportTip = supportContent:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+            supportTip:SetPoint("TOPLEFT", contactBody, "BOTTOMLEFT", 0, -6)
+            supportTip:SetText("Tip: click the button to select the link, then Ctrl+C to copy it.")
+
+            AddCopyableLink(supportContent, supportTip, "CurseForge", "https://www.curseforge.com/wow/addons/item-watch")
 
             Settings.RegisterCanvasLayoutSubcategory(category, supportPanel, supportPanel.name)
 
@@ -2644,6 +2631,12 @@ end
 -- popup below automatically features whichever one is first in the list
 -- and lists anything older underneath in compact form.
 local CHANGELOG = {
+    {
+        version = "2.3.9",
+        highlights = {
+            "Removed the support link from the in-game settings page (Blizzard asks that donation links stay on the download pages). The settings page is now called Contact.",
+        },
+    },
     {
         version = "2.3.8",
         highlights = {

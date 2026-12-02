@@ -83,7 +83,7 @@ eye on an exact item count without repeatedly opening your bags.
 - **In-game documentation** — the settings panel has expandable
   sub-pages covering how to use ItemWatch, the Recipe Shopping List,
   practical usage ideas (like Auction House shopping lists built from
-  the main box), and contact/support info.
+  the main box), and contact info.
 - **What's New** — after each update, a clickable "patch notes" link
   appears in chat. Click it to see the highlights, or bring them back any
   time with `/iw whatsnew`.
@@ -176,7 +176,7 @@ visibility, reopen the Shopping List, and show/hide the minimap button.
 The settings panel also has an expandable "+" with sub-pages: **Helpful
 Information** (how everything works), **Shopping List** (how the
 recipe-based shopping list works), **Practical Uses** (real workflows
-like building an Auction House list from the main box), **Contact/Support**,
+like building an Auction House list from the main box), **Contact**,
 and **About**.
 
 ## Sound Presets

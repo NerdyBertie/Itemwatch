@@ -1,5 +1,10 @@
 # ItemWatch
 
+## v2.3.9
+
+### Changed
+- Removed the support link from the in-game settings page (Blizzard asks that donation links stay on the download pages). The settings page is now called Contact.
+
 ## v2.3.8
 
 ### Changed
