@@ -1,5 +1,10 @@
 # ItemWatch
 
+## v2.4.0
+
+### Added
+- The item box now stays out of the way during the new-player tutorial (Exile's Reach), where the screen is already crowded. A chat line tells you when it's hidden, and `/iw show` (or a click on the minimap button) brings it back. You can turn this off with the new "Hide box in the new-player tutorial" checkbox in the settings.
+
 ## v2.3.9
 
 ### Changed

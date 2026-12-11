@@ -15,6 +15,7 @@ local defaults = {
     hideInCombat = false,
     hideInPetBattles = false,
     hideShoppingInCombat = false,
+    hideInTutorial = true,  -- true = auto-hide the box during the new-player tutorial (Exile's Reach)
     boxHidden = false,   -- true = the player hid the box themselves (stays hidden across combat, reloads and logout)
     minimapIcon = { hide = false },
     shoppingList = {
@@ -132,6 +133,25 @@ local itemBox = nil
 local bagsReady = false
 local inCombat = false
 local inPetBattle = false
+-- New-player tutorial (Exile's Reach): the game reports it as "new player
+-- experience restrictions". The tutorial's UI is crowded, so by default the
+-- box stays out of the way there. tutorialShowOverride is set when the
+-- player asks for the box (/iw show, minimap click) while in the tutorial;
+-- it lasts until they leave. tutorialAnnounced keeps the chat note to one
+-- line per time in the tutorial.
+local tutorialShowOverride = false
+local tutorialAnnounced = false
+
+local function InNewPlayerTutorial()
+    return C_PlayerInfo and C_PlayerInfo.IsPlayerNPERestricted
+        and C_PlayerInfo.IsPlayerNPERestricted() and true or false
+end
+
+-- True while the box is being hidden only because of the tutorial setting
+local function TutorialHidingBox()
+    return ItemWatchDB and ItemWatchDB.hideInTutorial and not tutorialShowOverride
+        and InNewPlayerTutorial()
+end
 
 -- Hides or shows the box based on current combat/pet-battle state and
 -- whatever the player's chosen in settings. Tracking still runs in the
@@ -143,7 +163,8 @@ local function UpdateBoxVisibility()
     -- combat/pet-battle toggles only ever hide an otherwise-visible box.
     local shouldHide = ItemWatchDB.boxHidden or
                         (inCombat and ItemWatchDB.hideInCombat) or
-                        (inPetBattle and ItemWatchDB.hideInPetBattles)
+                        (inPetBattle and ItemWatchDB.hideInPetBattles) or
+                        TutorialHidingBox()
     if shouldHide then
         itemBox:Hide()
     else
@@ -155,13 +176,41 @@ end
 -- /iw hide, /iw show). Remembered in the saved variables.
 local function SetBoxHidden(hidden)
     ItemWatchDB.boxHidden = hidden and true or false
+    -- Asking for the box inside the tutorial overrides the tutorial hide
+    if not hidden and InNewPlayerTutorial() then
+        tutorialShowOverride = true
+    end
     UpdateBoxVisibility()
     local check = _G["ItemWatchHideBoxCheck"]
     if check then check:SetChecked(ItemWatchDB.boxHidden) end
 end
 
 local function ToggleBoxHidden()
-    SetBoxHidden(not ItemWatchDB.boxHidden)
+    -- In the tutorial the box is hidden automatically, so a click means "show it"
+    if TutorialHidingBox() then
+        SetBoxHidden(false)
+    else
+        SetBoxHidden(not ItemWatchDB.boxHidden)
+    end
+end
+
+-- Runs on login, loading screens and zone changes: works out whether we're
+-- in the tutorial, resets the "show it" override once we've left, and prints
+-- the explanatory chat line the first time the box is auto-hidden.
+local function CheckTutorialState()
+    if not ItemWatchDB then return end
+    if InNewPlayerTutorial() then
+        if ItemWatchDB.hideInTutorial and not tutorialShowOverride and not ItemWatchDB.boxHidden
+                and not tutorialAnnounced then
+            tutorialAnnounced = true
+            print("|cff00ff00ItemWatch:|r the item box is hidden during the new-player tutorial. "
+                .."Type /iw show to display it, or change this in Options > AddOns > ItemWatch.")
+        end
+    else
+        tutorialShowOverride = false
+        tutorialAnnounced = false
+    end
+    UpdateBoxVisibility()
 end
 
 -- Puts the box back at the center of the screen and unhides it - the
@@ -2357,8 +2406,20 @@ local function BuildOptionsPanel()
     end)
     panel.petBattleCheck = petBattleCheck
 
+    local tutorialCheck = CreateFrame("CheckButton", "ItemWatchHideTutorialCheck", content, "UICheckButtonTemplate")
+    tutorialCheck:SetPoint("TOPLEFT", petBattleCheck, "BOTTOMLEFT", 0, -6)
+    _G["ItemWatchHideTutorialCheckText"]:SetText("Hide box in the new-player tutorial (Exile's Reach)")
+    _G["ItemWatchHideTutorialCheckText"]:SetTextColor(0.4, 1, 0.4)
+    tutorialCheck:SetScript("OnClick", function(self)
+        ItemWatchDB.hideInTutorial = self:GetChecked() and true or false
+        tutorialShowOverride = false
+        tutorialAnnounced = false
+        CheckTutorialState()
+    end)
+    panel.tutorialCheck = tutorialCheck
+
     local minimapCheck = CreateFrame("CheckButton", "ItemWatchShowMinimapCheck", content, "UICheckButtonTemplate")
-    minimapCheck:SetPoint("TOPLEFT", petBattleCheck, "BOTTOMLEFT", 0, -6)
+    minimapCheck:SetPoint("TOPLEFT", tutorialCheck, "BOTTOMLEFT", 0, -6)
     _G["ItemWatchShowMinimapCheckText"]:SetText("Show minimap button")
     _G["ItemWatchShowMinimapCheckText"]:SetTextColor(0.4, 1, 0.4)
     minimapCheck:SetScript("OnClick", function(self)
@@ -2436,6 +2497,7 @@ local function BuildOptionsPanel()
         hideShopCheck:SetChecked(ItemWatchDB.hideShoppingInCombat)
         combatCheck:SetChecked(ItemWatchDB.hideInCombat)
         petBattleCheck:SetChecked(ItemWatchDB.hideInPetBattles)
+        tutorialCheck:SetChecked(ItemWatchDB.hideInTutorial)
         minimapCheck:SetChecked(not ItemWatchDB.minimapIcon.hide)
     end)
 
@@ -2631,6 +2693,12 @@ end
 -- popup below automatically features whichever one is first in the list
 -- and lists anything older underneath in compact form.
 local CHANGELOG = {
+    {
+        version = "2.4.0",
+        highlights = {
+            "New: the item box now stays out of the way during the new-player tutorial (Exile's Reach), where the screen is already crowded. A chat line tells you when it's hidden, and /iw show (or a click on the minimap button) brings it back. You can turn this off with the new \"Hide box in the new-player tutorial\" checkbox in the settings.",
+        },
+    },
     {
         version = "2.3.9",
         highlights = {
@@ -2907,6 +2975,14 @@ eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")  -- leaving combat
 eventFrame:RegisterEvent("PET_BATTLE_OPENING_START")
 eventFrame:RegisterEvent("PET_BATTLE_CLOSE")
 eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD") -- see hasCheckedWhatsNew below
+
+-- Separate small handler for the new-player tutorial check: every loading
+-- screen and zone change, so the box hides when the tutorial starts and
+-- comes back once the character has left it.
+local tutorialFrame = CreateFrame("Frame")
+tutorialFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+tutorialFrame:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+tutorialFrame:SetScript("OnEvent", CheckTutorialState)
 
 -- PLAYER_ENTERING_WORLD fires on every loading screen (zone changes,
 -- instance transitions, not just login), so this guards the What's New

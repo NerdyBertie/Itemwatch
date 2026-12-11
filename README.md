@@ -68,7 +68,9 @@ eye on an exact item count without repeatedly opening your bags.
   a checkbox in the settings, or `/iw hide`. It stays hidden through
   combat, reloads and logging out. There are also combat and pet battle
   toggles to hide it automatically, and the Shopping List can hide
-  during combat too. Tracking keeps running in the background
+  during combat too. The box also stays out of the way during the
+  new-player tutorial (Exile's Reach), with a chat note and a checkbox
+  to turn that off. Tracking keeps running in the background
   regardless.
 - **Lost it? Reset it** — a "Reset box position and show it" button in
   the settings (or `/iw reset`) puts the box back in the center of your
@@ -229,6 +231,9 @@ option, so you can use any sound file ID you can find (try
    your screen and unhides it.
 3. Check Options > AddOns > ItemWatch to make sure "Hide the item box" and
    the combat/pet battle options aren't ticked.
+4. On a brand-new character, the box hides itself during the new-player
+   tutorial (Exile's Reach). `/iw show` displays it anyway, or untick "Hide
+   box in the new-player tutorial" in the settings.
 
 **My Shopping List disappeared.**
 Closing it with the X only hides it. Type `/iw shopping` or click "Show
